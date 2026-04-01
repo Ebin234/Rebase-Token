@@ -88,4 +88,37 @@ contract RebaseToken is ERC20 {
     function getUserInterestRate(address _user) external view returns (uint256) {
         return s_userInterestRate[_user];
     }
+    
+    /**
+     * @notice Returns the current balance of an account, including accured interest.
+     * @param _user : The address of the account.
+     * @return The total balance including interest.
+     */
+    function balanceOf(address _user) public view override returns(uint256){
+        uint256 principalAmount = super.balanceOf(_user);
+
+        uint256 growthFactor = _calculateUserAccumulatedInterestSinceLastUpdate(_user);
+
+        return principalAmount*growthFactor / PRECISION_FACTOR;
+    } 
+
+/**
+ * @notice Calculates the growth factor due to accumulated interest since the user's last update.
+ * @param _user : The address of the user.
+ * @return The growth factor scaled by PRECISION_FACTOR (eg : 1.05x growth is 1.05*1e18).
+ */
+    function _calculateUserAccumulatedInterestSinceLastUpdate(address _user) internal view returns(uint256){
+        uint256 timeElapsed = block.timestamp - s_userLastUpdatedTimestamp[_user];
+
+        if(timeElapsed == 0 || s_userLastUpdatedTimestamp[_user] == 0){
+            return PRECISION_FACTOR;
+        }
+
+        uint256 fractionalInterest = s_userInterestRate[_user]*timeElapsed;
+        // the growthFactor is (1+fractionalInterest)
+        // fractionalInterest is already scaled.
+        uint256 linearInterest = PRECISION_FACTOR + fractionalInterest;
+        return linearInterest;
+    }
+
 }

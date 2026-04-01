@@ -48,4 +48,44 @@ contract RebaseToken is ERC20 {
         s_interestRate = _newInterestRate;
         emit InterestRateSet(_newInterestRate);
     }
+
+    /**
+     * @notice Mints tokens to a user, typically upon deposit.
+     * @dev Also mints accured interest and locks in the current global rate for the user.
+     * @param _to : The address to mint tokens to
+     * @param _amount : The amount of tokens to mint.
+     */
+    function mint(address _to, uint256 _amount) external {
+        _mintAccuredInterest(_to);
+        s_userInterestRate[_to] = s_interestRate;
+        _mint(_to, _amount);
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                           INTERNAL FUNCTIONS
+    //////////////////////////////////////////////////////////////*/
+
+/**
+ * @notice Internal function to calculate and mint accured interest for a user.
+ * @dev updates the user's last updated time stamp.
+ * @param _user : The address of the user.
+ */
+    function _mintAccuredInterest(address _user) internal {
+        // TODO : Implement full logic to calculate and mint actual interest tokens. 
+
+        s_userLastUpdatedTimestamp[_user] = block.timestamp;
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                            GETTER FUNCTIONS
+    //////////////////////////////////////////////////////////////*/
+
+    /**
+     * @notice Gets the locked-in interest rate for a specific user.
+     * @param _user : The address of the user.
+     * @return The user's specific interest rate.
+     */
+    function getUserInterestRate(address _user) external view returns (uint256) {
+        return s_userInterestRate[_user];
+    }
 }

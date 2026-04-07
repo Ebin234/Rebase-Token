@@ -61,6 +61,23 @@ contract RebaseToken is ERC20 {
         _mint(_to, _amount);
     }
 
+    /**
+     * @notice Burns the user tokens.
+     * Handles burning the entire balance if _amount is type(uint256).max
+     * @param _from : The user address.
+     * @param _amount : The amount of tokens to burn.
+     */
+    function burn(address _from, uint256 _amount) external {
+        uint256 currentBalance = balanceOf(_from);
+
+        if (_amount == type(uint256).max) {
+            _amount = currentBalance;
+        }
+
+        _mintAccruedInterest(_from);
+        _burn(_from, _amount);
+    }
+
     /*//////////////////////////////////////////////////////////////
                            INTERNAL FUNCTIONS
     //////////////////////////////////////////////////////////////*/

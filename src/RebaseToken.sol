@@ -151,6 +151,23 @@ contract RebaseToken is ERC20 {
                             GETTER FUNCTIONS
     //////////////////////////////////////////////////////////////*/
 
+/**
+ * @notice Gets the principle balance of the user.
+ * @param _user : The address of the user.
+ * @return The principle balance of the user.
+ */
+    function principleBalanceOf(address _user) external view returns(uint256){
+        return super.balanceOf(_user);
+    }
+
+/**
+ * @notice Gets the current global interest rate for the token.
+ * @return The current global interest rate.
+ */
+    function getInterestRate() external view returns(uint256){
+        return s_interestRate;
+    }
+
     /**
      * @notice Gets the locked-in interest rate for a specific user.
      * @param _user : The address of the user.

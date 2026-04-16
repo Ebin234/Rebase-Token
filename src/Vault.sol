@@ -14,6 +14,7 @@ import {IRebaseToken} from "./interfaces/IRebaseToken.sol";
 contract Vault{
 
     error Vault__DepositAmountIsZero();
+    error Vault__RedeemFailed();
 
     /*//////////////////////////////////////////////////////////////
                             STATE VARIABLES
@@ -49,6 +50,18 @@ contract Vault{
         i_rebaseToken.mint(msg.sender,amountToMint);
 
         emit Deposit(msg.sender,amountToMint);
+    }
+
+    function redeem(uint256 _amount) external {
+        i_rebaseToken.burn(msg.sender,_amount);
+
+        (bool success,) = payable(msg.sender).call{value:_amount}("");
+
+        if(!success){
+            revert Vault__RedeemFailed();
+        }
+
+        emit Redeem(msg.sender,_amount);
     }
 
 /**
